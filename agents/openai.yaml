@@ -1,0 +1,3 @@
+display_name: Codex Automation Audit
+short_description: Weekly review of Codex automations and personal skills.
+default_prompt: Run the Codex automation and personal skill audit for the previous seven complete days.

@@ -1,0 +1,18 @@
+version = 1
+id = "weekly-codex-automation-audit"
+kind = "cron"
+name = "Automation and Skill Audit"
+prompt = """Use the personal skill `codex-automation-audit` from `$CODEX_HOME/skills/codex-automation-audit` in workspace `<WORKSPACE_PATH>`.
+
+Run the weekly Codex automation and personal skill audit for the previous seven complete days. The scheduled run is read-only and recommendation-only. Inspect automation definitions, personal skill folders, named local docs, automation memories, and recent Codex tasks. Then give numbered, patch-ready recommendations.
+
+Include changes the user made after a scheduled automation ran. Also include changes made after a personal skill was used by hand or from an automation.
+
+If the user later replies in this same audit task with approved recommendation numbers or `approve all`, follow the skill's approval and patch mode. Patch only approved automation prompts, personal skill files, or named Markdown targets. Do not send external messages, change live apps, deploy, or touch unrelated repos as part of this audit."""
+status = "ACTIVE"
+rrule = "RRULE:FREQ=WEEKLY;BYHOUR=10;BYMINUTE=0;BYDAY=TH"
+model = "gpt-5.6-sol"
+reasoning_effort = "max"
+execution_environment = "local"
+target = { type = "project", project_id = "REPLACE_WITH_LOCAL_PROJECT_ID" }
+cwds = ["<WORKSPACE_PATH>"]
