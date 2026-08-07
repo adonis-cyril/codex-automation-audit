@@ -7,17 +7,13 @@ description: Audit recent Codex automation and personal skill runs, compare task
 
 ## Goal
 
-Audit Codex automation tasks and personal skill use from the previous seven complete days. Find where the user repeatedly had to tweak, correct, approve with edits, reject, or steer a run.
+Review Codex automation and personal skill tasks from the previous seven complete days. Find repeated corrections, edited approvals, rejected steps, and manual steering. Map each issue to its current automation, skill, or named Markdown owner.
 
-Review the source automation prompts, matching skill folders, and relevant local Markdown files. Recommend small changes that should make future runs safer and easier.
-
-The scheduled audit is read-only. If the user later approves recommendation numbers, patch only those approved items.
+The scheduled audit is read-only and recommendation-only. A later reply may patch only approved recommendation numbers.
 
 ## Schedule context
 
-Use the seven full calendar days before the run date in the automation's local timezone. Do not include the current run day.
-
-Example: for a Thursday run, review the prior Thursday through Wednesday, from 00:00:00 through 23:59:59.
+Use the seven full calendar days before the run date in the automation's timezone. Exclude the current day. A Thursday run covers the prior Thursday through Wednesday.
 
 ## Primary sources
 
@@ -30,61 +26,46 @@ Example: for a Thursday run, review the prior Thursday through Wednesday, from 0
 
 ## Task tool fallback
 
-Give `list_threads` one try. Give each needed `read_thread` call one try. If a call still has no result after 60 seconds, stop it.
-
-Use matching files under `${CODEX_HOME:-$HOME/.codex}/sessions/YYYY/MM/DD/` for the audit window. Use summaries only to find the right files. State that live task names and app status may be incomplete. Direct task text is stronger proof than a summary.
-
-Apply the same private-data limits to local session files.
+Try `list_threads` once and each needed `read_thread` once. Stop a call after 60 seconds. If needed, use matching files under `${CODEX_HOME:-$HOME/.codex}/sessions/YYYY/MM/DD/` and use summaries only as a map. Report partial live-task coverage. Direct task text outranks summaries. The same privacy limits apply.
 
 ## Task scope
 
-Include scheduled automation tasks, direct automation runs, heartbeat follow-ups, child tasks, direct follow-ups tied to automations, and manual tasks where a personal skill was used.
-
-A child or follow-up task counts when it is clearly tied to an automation by title, link, workspace, or direct reference.
-
-Include the prior weekly audit task when it is available.
+Include scheduled and direct runs, heartbeats, linked child or follow-up tasks, manual skill use, and the prior weekly audit. A task is linked by title, URL, workspace, or direct reference.
 
 ## Audit workflow
 
 1. Read current automation definitions before judging a run.
-2. Map each useful task to its most likely automation or personal skill.
-3. Read enough task text to find user changes and repeated trouble.
-4. Read the matching prompt, skill files, and named Markdown files.
-5. Find mixed rules, stale rules, duplicate rules, slow steps, missing proof, and unsafe gaps.
-6. Treat automation memory as proof, not the only source of truth.
-7. Keep every source workflow's privacy and no-send limits.
-8. Do not read private lead rows, raw transcripts, PDFs, workbooks, zip files, credentials, or client exports unless the user asks for that exact file and it is needed.
-9. When a personal skill caused the behavior, patch the skill or its named Markdown owner. Patch the automation prompt only when it owns the problem.
+2. Map tasks to their automation or personal skill and find user interventions.
+3. Read the owning prompt, skill, and named Markdown files.
+4. Find stale, mixed, duplicate, slow, unsafe, or unproved steps.
+5. Treat memory as evidence, not the only truth.
+6. Keep each workflow's privacy and no-send limits. Do not read private lead rows, raw transcripts, PDFs, workbooks, archives, credentials, or client exports unless the user asks for that exact needed file.
+7. Patch the skill or named doc when it owns the behavior. Patch the launcher only when it owns the problem.
 
 ## Recommendation bar
 
-Recommend a lasting prompt, skill, or Markdown change when the same correction appears at least twice in the seven-day window.
+Inspect the current prompt, owning skill, and named docs before drafting a patch. Use this order:
 
-One correction can be enough when it prevented or exposed a risky action, wrong person, wrong source of truth, privacy problem, destructive change, failed run, or large waste of review time.
+1. Delete a stale, duplicate, conflicting, or unneeded instruction.
+2. Simplify or merge an existing instruction.
+3. Replace one existing instruction when deletion would remove needed behavior.
+4. Add a new instruction only when no current instruction can safely own the behavior.
 
-An independent improvement needs clear proof, a useful result, and a low-risk patch.
+For a repeated portrait-quality issue, find the current portrait gate first. Do not add a second gate when one can be removed or changed.
 
-Do not recommend a change only because the wording could be cleaner.
+Label every recommendation `Change type: Delete`, `Simplify`, `Replace`, or `Add`. An `Add` must state why existing text cannot be changed.
 
-When two sources conflict, pick one owner of truth. Do not copy the same rule into many files.
+Recommend a change after two matching corrections. One is enough for a risky action, wrong person or source, privacy problem, destructive change, failed run, or large waste. Independent improvements need proof, useful impact, and low risk.
+
+Every patch-ready item needs a `Safety test` covering the failure, one core behavior, and one safety boundary. A deletion must name its rollback trigger.
+
+When two sources conflict, keep one owner of truth and delete the duplicate. Do not add the same rule to many files.
 
 ## Scheduled output
 
-Keep the report in the Codex task unless the user asks for a file.
+Keep the report in the Codex task unless the user asks for a file. Start with a short summary, then one section per automation or skill.
 
-Start with a short summary. Then add one section for each automation or personal skill reviewed.
-
-For each section include:
-
-1. Tasks reviewed, with dates and titles when known
-2. Repeated user changes
-3. Short proof from the tasks
-4. The root cause in a prompt, skill, or Markdown file
-5. Recommended edits grouped by file owner
-6. Any independent improvement
-7. The expected result of each independent improvement
-8. Confidence: High, Medium, or Low
-9. Status: `Patch-ready`, `Needs approval`, or `Do not change yet`
+Each section names reviewed tasks, repeated changes, proof, root cause, and file owner. Each recommendation includes `Existing rule checked`, exact target and patch, `Change type`, expected result, `Safety test`, confidence, and status. Separate fixes from independent improvements.
 
 Number every recommendation as `R1`, `R2`, `R3`, and so on.
 
@@ -94,24 +75,18 @@ End with: `Reply with specific recommendation numbers, or approve all, and I wil
 
 ## Approval and patch mode
 
-If the user approves recommendation numbers, patch only those items.
+Patch only approved numbers. `approve all` covers every patch-ready item in the latest audit plus any other item clearly approved. Ask one short question if approval is unclear.
 
-If the user says `approve all`, patch every patch-ready item from the latest audit and any other item they clearly approved.
+Re-read each target. Keep unrelated changes. Use small edits only in approved prompts, skills, or named Markdown files. Rewrite a full prompt only when the approved recommendation proves it is broken and gives the new shape.
 
-If the approval is unclear, ask one short question before editing.
+Run the `Safety test`, existing validators, and scenario cases. Re-read the diff. If a core behavior or safety boundary fails, revert only that patch and report it.
 
-Before editing, read each target again and make sure the recommendation still fits.
+Use Git history instead of dated backup folders. Record the current commit when available. For an unversioned target, keep the reverse patch in the task until tests pass.
 
-Keep unrelated user changes. Do not reset, delete, or rewrite unrelated files.
-
-Make small edits only to approved automation prompts, personal skill files, or named Markdown targets.
-
-Do not rewrite a full automation prompt unless the approved recommendation says the whole prompt is broken and gives the new shape.
-
-After patching, report the files changed, the new behavior, the checks run, and any approved item that could not be patched safely.
+Report changed files, behavior, tests, rollbacks, and blocked approved items.
 
 ## Safety rules
 
-- The scheduled weekly run is read-only and recommendation-only.
-- A later approved reply may edit only approved prompts, skills, or named Markdown files.
-- Never send an external message, change a live app, deploy, or touch an unrelated repo as part of this audit unless the user gives a separate clear instruction.
+- Scheduled runs only read and recommend.
+- Approved replies edit only approved prompts, skills, or named Markdown files.
+- Never send an external message, change a live app, deploy, or touch an unrelated repo without a separate clear request.

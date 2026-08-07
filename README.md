@@ -24,6 +24,17 @@ The workflow has two clear parts:
 
 The skill also blocks external messages, live app changes, deployments, and unrelated repo edits during an audit.
 
+## How it chooses a fix
+
+The audit uses this order:
+
+1. Delete a stale or repeated rule.
+2. Simplify or merge a rule that already exists.
+3. Replace one rule when needed.
+4. Add a new rule only when the current text cannot own the behavior.
+
+Every recommendation names its change type and a safety test. A new rule must explain why an edit or deletion cannot solve the problem.
+
 ## Repo files
 
 - [`SKILL.md`](SKILL.md): the full audit rules
@@ -31,6 +42,9 @@ The skill also blocks external messages, live app changes, deployments, and unre
 - [`automation/PROMPT.md`](automation/PROMPT.md): a prompt ready to paste into Codex Automations
 - [`automation/automation.example.toml`](automation/automation.example.toml): a portable automation example
 - [`examples/sample-report.md`](examples/sample-report.md): the expected report shape
+- [`tests/reduction-cases.md`](tests/reduction-cases.md): behavior checks for delete, simplify, add, and rollback choices
+- [`scripts/validate.py`](scripts/validate.py): dependency-free contract and privacy checks
+- [`scripts/sync_local.py`](scripts/sync_local.py): install or restore a tagged skill version
 
 No task history, automation memory, login data, API key, or private workspace file is included.
 
@@ -42,10 +56,7 @@ Clone this repo, then copy the skill into your Codex skills folder:
 git clone https://github.com/adonis-cyril/codex-automation-audit.git
 cd codex-automation-audit
 
-CODEX_ROOT="${CODEX_HOME:-$HOME/.codex}"
-mkdir -p "$CODEX_ROOT/skills/codex-automation-audit/agents"
-cp SKILL.md "$CODEX_ROOT/skills/codex-automation-audit/SKILL.md"
-cp agents/openai.yaml "$CODEX_ROOT/skills/codex-automation-audit/agents/openai.yaml"
+python3 scripts/sync_local.py --apply
 ```
 
 ## Add the weekly automation
@@ -70,6 +81,28 @@ The audit ends with recommendations such as `R1`, `R2`, and `R3`. Each one shoul
 - confidence and approval status
 
 Reply with a recommendation number to patch only that item. Reply with `approve all` to patch every patch-ready item from the latest report.
+
+## Tests and rollback
+
+Run the contract checks before publishing a change:
+
+```bash
+python3 scripts/validate.py
+```
+
+The validator protects the read-only run, approval gate, privacy limits, reduction order, sample output, and automation template. The cases in [`tests/reduction-cases.md`](tests/reduction-cases.md) check whether the audit chooses the right kind of fix.
+
+Use Git tags and commits for history. You do not need dated copies of the whole skill folder. Git keeps compressed history, and this skill is small.
+
+A hash can prove that text changed, but it cannot restore missing text. Exact rollback needs Git history or app history. This repo versions the skill and a clean automation template. The live launcher stays small and keeps local paths out of the public repo.
+
+To undo a bad public change, use `git revert <commit>`. To restore an older installed version without changing your checkout, run:
+
+```bash
+python3 scripts/sync_local.py --revision v1.0.0 --apply
+```
+
+Run the validator again after any rollback.
 
 ## Privacy notes
 
